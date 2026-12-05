@@ -1,6 +1,6 @@
 # 配置说明
 
-配置文件为项目根目录下的 `config.yaml`（被 `.gitignore` 忽略），可参考 `config.example.yaml`。配置在启动时由 Pydantic 模型校验，字段的**事实来源**是 `config.example.yaml` 与 `config.py`。
+配置文件推荐放在数据目录下（默认 `data/config.yaml`，被 `.gitignore` 忽略），程序会优先读取数据目录中的配置，未找到时再回退到项目根目录下的 `config.yaml`（兼容旧版本的位置）。可参考 `config.example.yaml`。配置在启动时由 Pydantic 模型校验，字段的**事实来源**是 `config.example.yaml` 与 `config.py`。
 
 ## 顶层字段
 
@@ -15,8 +15,8 @@
 
 启动时可通过命令行参数或环境变量指定配置文件与 token 的来源（命令行参数优先级高于环境变量）：
 
-- `--config` / `-c`（`W9DCBOT_CONFIG`）— 指定配置文件路径（默认 `config.yaml`）
-- `--token-file`（`W9DCBOT_TOKEN_FILE`）— 指定 token 文件路径（默认 `tk.yaml`，一个含 `token: xxx` 的 YAML）
+- `--config` / `-c`（`W9DCBOT_CONFIG`）— 指定配置文件路径（默认优先读取数据目录下的 `config.yaml`，未找到再回退到主程序目录）
+- `--token-file`（`W9DCBOT_TOKEN_FILE`）— 指定 token 文件路径（默认优先读取数据目录下的 `tk.yaml`，未找到再回退到主程序目录；一个含 `token: xxx` 的 YAML）
 - `--token`（`W9DCBOT_TOKEN`）— 直接指定 Bot Token
 - `--data-dir`（`W9DCBOT_DATA_DIR`）— 运行时数据文件目录（默认 `./data/`）
 

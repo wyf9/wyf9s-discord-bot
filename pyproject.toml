@@ -19,6 +19,12 @@ dependencies = [
     "pynacl>=1.5.0",
 ]
 
+[[tool.uv.index]]
+# 固定使用 PyPI 官方源, 不跟随用户全局配置的镜像源 (避免 uv.lock 中出现镜像站 URL)
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
 [tool.ruff]
 lint.ignore = [
     "E402",  # module-import-not-at-top-of-file

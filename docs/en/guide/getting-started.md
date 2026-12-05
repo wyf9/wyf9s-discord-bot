@@ -8,16 +8,19 @@
 
 ## Deployment Steps
 
+Placing the config file inside the `data/` directory is recommended: it is the location the program reads from first by default, and `data/` is already ignored by `.gitignore`, so updating the code will never overwrite it or cause conflicts.
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/wyf9/wyf9s-discord-bot.git --depth 1
 cd wyf9s-discord-bot
 
-# 2. Copy the example config
-cp config.example.yaml config.yaml
+# 2. Copy the example config into the data/ directory
+mkdir -p data
+cp config.example.yaml data/config.yaml
 
 # 3. Edit the config (at least fill in the token)
-nano config.yaml
+nano data/config.yaml
 
 # 4. Run (uv automatically creates a virtualenv and installs dependencies)
 uv run main.py
@@ -35,8 +38,8 @@ sh update.sh
 
 | Argument | Environment variable | Description |
 | --- | --- | --- |
-| `--config`, `-c <PATH>` | `W9DCBOT_CONFIG` | Specify the config file path (default: look up the data directory first, then fall back to `config.yaml` in the program directory) |
-| `--token-file <PATH>` | `W9DCBOT_TOKEN_FILE` | Specify the token file path (default: look up the data directory first, then fall back to `tk.yaml` in the program directory, a YAML containing `token: xxx`) |
+| `--config`, `-c <PATH>` | `W9DCBOT_CONFIG` | Specify the config file path (default: look up `config.yaml` in the data directory first, then fall back to `config.yaml` in the program directory) |
+| `--token-file <PATH>` | `W9DCBOT_TOKEN_FILE` | Specify the token file path (default: look up `tk.yaml` in the data directory first, then fall back to `tk.yaml` in the program directory; a YAML containing `token: xxx`) |
 | `--token <TOKEN>` | `W9DCBOT_TOKEN` | Specify the bot token directly |
 | `--data-dir <PATH>` | `W9DCBOT_DATA_DIR` | Runtime data file directory (default: `./data/`), see [Data Directory](#data-directory) |
 
@@ -61,21 +64,22 @@ uv run main.py
 ::: tip Token Priority
 The `--token` argument / `W9DCBOT_TOKEN` environment variable > token file (`--token-file` / `tk.yaml`) > the `token` field in the config file (`config.yaml`).
 
-For the same setting, command-line arguments take priority over environment variables. This makes it easy to separate the sensitive token from the main config file (for example, `tk.yaml` is already ignored by `.gitignore`), or to inject it via arguments / environment variables in a container / CI environment.
+For the same setting, command-line arguments take priority over environment variables. This makes it easy to separate the sensitive token from the main config file (for example, place it in `data/tk.yaml`; `data/` is already ignored by `.gitignore`), or to inject it via arguments / environment variables in a container / CI environment.
 
 Custom `--config` / `--token-file` paths are resolved relative to the current working directory; if the specified file does not exist, the program will error out and exit.
 :::
 
 ### Data Directory
 
-Runtime-mutable data files (`perm.yaml`, `lang_settings.yaml`, `schedules.yaml`) as well as **log files** (`log.file`) are by default stored in the directory specified by `--data-dir` (default `./data/`, resolved relative to the current working directory).
+The config files (`config.yaml`, `tk.yaml`), runtime-mutable data files (`perm.yaml`, `lang_settings.yaml`, `schedules.yaml`) and **log files** (`log.file`) are all based on the data directory, which is specified by `--data-dir` (default `./data/`, resolved relative to the current working directory).
 
+- **Config files**: Placing them in the data directory (e.g. `data/config.yaml`) is recommended. The program **reads the data directory first** and only falls back to the file of the same name in the main program directory when it is missing there (for compatibility with older versions). This matches the default lookup order and also prevents conflicts when updating the code with `git pull`.
 - **Writes**: Always written to the data directory, so specifying a different `--data-dir` for each instance (or starting from a different working directory) achieves data isolation and prevents instances from overwriting each other's data.
 - **Read fallback**: If a data file does not exist in the data directory, it falls back to reading the file of the same name in the main program directory (compatible with the data location of older versions); subsequent writes are still saved to the data directory, thereby automatically completing the migration.
 - **Logging**: The `log.file` path in the config is resolved relative to the data directory (for example, the default `logs/{time}.log` is written to `<data-dir>/logs/`), so each instance's logs are also isolated along with the data directory.
 
 ::: tip Multi-instance Deployment
-If you run multiple bot instances from the same code directory, specify a separate `--data-dir` (or `W9DCBOT_DATA_DIR`) for each instance; otherwise they will share data files such as `perm.yaml` and interfere with each other.
+If you run multiple bot instances from the same code directory, create a separate `--data-dir` (or `W9DCBOT_DATA_DIR`) for each instance and place each instance's `config.yaml` in its own data directory; otherwise they will share data files such as `perm.yaml` and interfere with each other.
 :::
 
 ### (Optional) Systemd — Background Running, Process Guardian, Auto Restart, and Boot Startup
@@ -97,7 +101,8 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/root/.local/bin/uv run /root/wyf9s-discord-bot/main.py
+WorkingDirectory=/root/wyf9s-discord-bot
+ExecStart=/root/.local/bin/uv run main.py
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=10
@@ -105,6 +110,10 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target  
 ```
+
+::: tip WorkingDirectory
+`WorkingDirectory` points to the cloned repository. The program resolves the default data directory `./data/` relative to the **current working directory**, so the config file (`data/config.yaml`), runtime data and logs are all read from and written to the `data/` directory inside it. Keep it consistent with your actual repository path.
+:::
 
 Then press `ctrl + x`, enter `y` and press `enter`.
 
@@ -139,13 +148,23 @@ Running `systemctl reload wyf9s-bot` (or `systemctl reload-or-restart`) sends a 
 
 #### If you need to run multiple bot instances:
 
-1. **First create the second service file**:
+Each instance stores its config, runtime data and logs in its own data directory, so when running multiple instances you **must create a separate data directory for each one**; otherwise they will share data files such as `perm.yaml` and interfere with each other.
+
+1. **Create a separate data directory and config for the second instance**:
+
+```bash
+mkdir -p /root/wyf9s-discord-bot/data-2
+cp /root/wyf9s-discord-bot/config.example.yaml /root/wyf9s-discord-bot/data-2/config.yaml
+nano /root/wyf9s-discord-bot/data-2/config.yaml
+```
+
+2. **Create the second service file**:
 
 ```bash
 sudo nano /etc/systemd/system/wyf9s-bot-2.service
 ```
 
-2. **Paste the following**:
+3. **Paste the following**:
 
 * Note: change `YOUR_TOKEN` to your Discord Bot Token.
 
@@ -156,7 +175,8 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/root/.local/bin/uv run /root/wyf9s-discord-bot/main.py --token "YOUR_TOKEN"
+WorkingDirectory=/root/wyf9s-discord-bot
+ExecStart=/root/.local/bin/uv run main.py --data-dir data-2 --token "YOUR_TOKEN"
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=10
@@ -165,13 +185,17 @@ RestartSec=10
 WantedBy=multi-user.target
 ```
 
-3. **Run sequentially**:
+4. **Run sequentially**:
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl start wyf9s-bot-2
 sudo systemctl enable wyf9s-bot-2
 ```
+
+::: tip
+The second instance's config lives in `data-2/config.yaml`; the program reads the config from the directory given by `--data-dir` first. See [Data Directory](#data-directory) for details.
+:::
 
 ## Docker Deployment (Optional)
 
@@ -185,11 +209,12 @@ git clone https://github.com/wyf9/wyf9s-discord-bot.git --depth 1
 cd wyf9s-discord-bot
 
 # 2. Copy the example config and Compose file
-cp config.example.yaml config.yaml
+mkdir -p data
+cp config.example.yaml data/config.yaml
 cp docker-compose.example.yaml docker-compose.yaml
 
 # 3. Edit the config (at least fill in the token)
-nano config.yaml
+nano data/config.yaml
 
 # 4. Start / view logs
 docker compose up -d
@@ -206,13 +231,11 @@ docker compose pull && docker compose up -d
 
 ```bash
 docker run -d --name wyf9s-discord-bot --restart unless-stopped \
-  -v "$(pwd)/config.yaml:/app/data/config.yaml:ro" \
-  -v "$(pwd)/tk.yaml:/app/data/tk.yaml:ro" \
   -v "$(pwd)/data:/app/data" \
   ghcr.io/wyf9/wyf9s-discord-bot:latest
 ```
 
-The config file / token file and runtime data (`perm.yaml`, `lang_settings.yaml`, `schedules.yaml`, logs) are all persisted in host directories, following the same resolution rules as the [Data Directory](#data-directory). You can also inject the token directly via the `W9DCBOT_TOKEN` environment variable (highest priority).
+Place the config file `config.yaml` (and optionally `tk.yaml`) in the host `data/` directory and mount it to `/app/data` in the container; runtime data (`perm.yaml`, `lang_settings.yaml`, `schedules.yaml`, logs) is written to the same directory, following the same resolution rules as the [Data Directory](#data-directory). You can also inject the token directly via the `W9DCBOT_TOKEN` environment variable (highest priority).
 
 ## Bot Permissions and Intents
 

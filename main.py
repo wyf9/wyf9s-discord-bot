@@ -87,8 +87,8 @@ def parse_args():
         default=os.environ.get("W9DCBOT_CONFIG"),
         metavar="PATH",
         help=(
-            "Path to the config file (default: config.yaml in the program directory). "
-            "Env: W9DCBOT_CONFIG"
+            "Path to the config file (default: config.yaml in the data directory, "
+            "falling back to the program directory). Env: W9DCBOT_CONFIG"
         ),
     )
     parser.add_argument(
@@ -97,8 +97,8 @@ def parse_args():
         default=os.environ.get("W9DCBOT_TOKEN_FILE"),
         metavar="PATH",
         help=(
-            "Path to the token file (default: tk.yaml in the program directory). "
-            "Env: W9DCBOT_TOKEN_FILE"
+            "Path to the token file (default: tk.yaml in the data directory, falling "
+            "back to the program directory). Env: W9DCBOT_TOKEN_FILE"
         ),
     )
     parser.add_argument(
@@ -117,9 +117,10 @@ def parse_args():
         default=os.environ.get("W9DCBOT_DATA_DIR"),
         metavar="PATH",
         help=(
-            "Directory for runtime data files (perm.yaml, lang_settings.yaml, "
-            "schedules.yaml) and logs. Reads fall back to the program directory if "
-            "not found here. Default: ./data/. Env: W9DCBOT_DATA_DIR"
+            "Directory for the config file (config.yaml, tk.yaml), runtime data "
+            "files (perm.yaml, lang_settings.yaml, schedules.yaml) and logs. Reads "
+            "fall back to the program directory if not found here. Default: "
+            "./data/. Env: W9DCBOT_DATA_DIR"
         ),
     )
     # 忽略未知参数, 避免与其他工具 (如 debugger) 传入的参数冲突

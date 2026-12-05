@@ -8,16 +8,19 @@
 
 ## 部署步骤
 
+推荐将配置文件放在 `data/` 目录中：这是程序默认优先读取的位置，且 `data/` 已被 `.gitignore` 忽略，更新代码时不会覆盖或产生冲突。
+
 ```bash
 # 1. 克隆仓库
 git clone https://github.com/wyf9/wyf9s-discord-bot.git --depth 1
 cd wyf9s-discord-bot
 
-# 2. 复制示例配置
-cp config.example.yaml config.yaml
+# 2. 复制示例配置到 data/ 目录
+mkdir -p data
+cp config.example.yaml data/config.yaml
 
 # 3. 编辑配置 (至少填入 token)
-nano config.yaml
+nano data/config.yaml
 
 # 4. 运行 (uv 会自动创建虚拟环境并安装依赖)
 uv run main.py
@@ -35,8 +38,8 @@ sh update.sh
 
 | 参数 | 环境变量 | 说明 |
 | --- | --- | --- |
-| `--config`, `-c <PATH>` | `W9DCBOT_CONFIG` | 指定配置文件路径（默认：优先查找数据目录，未找到再回退到主程序目录下的 `config.yaml`） |
-| `--token-file <PATH>` | `W9DCBOT_TOKEN_FILE` | 指定 token 文件路径（默认：优先查找数据目录，未找到再回退到主程序目录下的 `tk.yaml`，一个含 `token: xxx` 的 YAML） |
+| `--config`, `-c <PATH>` | `W9DCBOT_CONFIG` | 指定配置文件路径（默认：优先查找数据目录下的 `config.yaml`，未找到再回退到主程序目录下的 `config.yaml`） |
+| `--token-file <PATH>` | `W9DCBOT_TOKEN_FILE` | 指定 token 文件路径（默认：优先查找数据目录下的 `tk.yaml`，未找到再回退到主程序目录下的 `tk.yaml`，一个含 `token: xxx` 的 YAML） |
 | `--token <TOKEN>` | `W9DCBOT_TOKEN` | 直接指定 Bot Token |
 | `--data-dir <PATH>` | `W9DCBOT_DATA_DIR` | 运行时数据文件目录（默认：`./data/`），见[数据目录](#数据目录) |
 
@@ -61,7 +64,7 @@ uv run main.py
 ::: tip Token 优先级
 `--token` 参数 / `W9DCBOT_TOKEN` 环境变量 > token 文件（`--token-file` / `tk.yaml`）> 配置文件（`config.yaml`）中的 `token` 字段。
 
-其中对于同一项配置，命令行参数优先级高于环境变量。这样便于将敏感的 token 从主配置文件中分离出来（例如 `tk.yaml` 已被 `.gitignore` 忽略），或在容器 / CI 环境中通过参数 / 环境变量注入。
+其中对于同一项配置，命令行参数优先级高于环境变量。这样便于将敏感的 token 从主配置文件中分离出来（例如放在 `data/tk.yaml`，`data/` 已被 `.gitignore` 忽略），或在容器 / CI 环境中通过参数 / 环境变量注入。
 
 自定义的 `--config` / `--token-file` 路径按当前工作目录解析；若指定的文件不存在，程序会报错退出。
 :::
@@ -85,7 +88,8 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/root/.local/bin/uv run /root/wyf9s-discord-bot/main.py
+WorkingDirectory=/root/wyf9s-discord-bot
+ExecStart=/root/.local/bin/uv run main.py
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=10
@@ -93,6 +97,10 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target  
 ```
+
+::: tip WorkingDirectory
+`WorkingDirectory` 指向克隆的仓库目录。程序按**当前工作目录**解析默认的数据目录 `./data/`，因此配置文件（`data/config.yaml`）以及运行时数据、日志都会从该目录下的 `data/` 读取和写入。请与实际的仓库路径保持一致。
+:::
 
 ::: tip ExecReload
 通过 `systemctl reload wyf9s-bot`（或 `systemctl reload-or-restart`）可向 Bot 发送 `SIGHUP` 信号，触发配置文件与所有模块的热重载，无需中断服务。重载失败不影响当前运行的进程。
@@ -127,13 +135,23 @@ sudo systemctl enable wyf9s-bot
 
 #### 如果需要运行多个 Bot 实例：
 
-1. **首先创建第二个服务文件**：
+每个实例的配置、运行时数据与日志都存放在各自的数据目录中，因此运行多个实例时**必须为每个实例创建独立的数据目录**，否则它们会共享 `perm.yaml` 等数据文件而互相干扰。
+
+1. **为第二个实例创建独立的数据目录与配置**：
+
+```bash
+mkdir -p /root/wyf9s-discord-bot/data-2
+cp /root/wyf9s-discord-bot/config.example.yaml /root/wyf9s-discord-bot/data-2/config.yaml
+nano /root/wyf9s-discord-bot/data-2/config.yaml
+```
+
+2. **创建第二个服务文件**：
 
 ```bash
 sudo nano /etc/systemd/system/wyf9s-bot-2.service
 ```
 
-2. **粘贴以下内容**：
+3. **粘贴以下内容**：
 
 * 请注意修改 `YOUR_TOKEN` 至您的Discord Bot Token。
 
@@ -144,7 +162,8 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/root/.local/bin/uv run /root/wyf9s-discord-bot/main.py --token "YOUR_TOKEN"
+WorkingDirectory=/root/wyf9s-discord-bot
+ExecStart=/root/.local/bin/uv run main.py --data-dir data-2 --token "YOUR_TOKEN"
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=10
@@ -153,13 +172,17 @@ RestartSec=10
 WantedBy=multi-user.target
 ```
 
-3. **并依次执行**：
+4. **并依次执行**：
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl start wyf9s-bot-2
 sudo systemctl enable wyf9s-bot-2
 ```
+
+::: tip
+第二个实例的配置文件放在 `data-2/config.yaml`，程序会优先从 `--data-dir` 指定的目录读取配置。更多说明见[数据目录](#数据目录)。
+:::
 
 ## Docker 部署（可选）
 
@@ -173,11 +196,12 @@ git clone https://github.com/wyf9/wyf9s-discord-bot.git --depth 1
 cd wyf9s-discord-bot
 
 # 2. 复制示例配置与 Compose 文件
-cp config.example.yaml config.yaml
+mkdir -p data
+cp config.example.yaml data/config.yaml
 cp docker-compose.example.yaml docker-compose.yaml
 
 # 3. 编辑配置 (至少填入 token)
-nano config.yaml
+nano data/config.yaml
 
 # 4. 启动 / 查看日志
 docker compose up -d
@@ -194,24 +218,23 @@ docker compose pull && docker compose up -d
 
 ```bash
 docker run -d --name wyf9s-discord-bot --restart unless-stopped \
-  -v "$(pwd)/config.yaml:/app/data/config.yaml:ro" \
-  -v "$(pwd)/tk.yaml:/app/data/tk.yaml:ro" \
   -v "$(pwd)/data:/app/data" \
   ghcr.io/wyf9/wyf9s-discord-bot:latest
 ```
 
-配置文件 / token 文件与运行时数据（`perm.yaml`、`lang_settings.yaml`、`schedules.yaml`、日志）均持久化在宿主机目录，路径解析规则同[数据目录](#数据目录)。也可用 `W9DCBOT_TOKEN` 环境变量直接注入 token（优先级最高）。
+将配置文件 `config.yaml`（以及可选的 `tk.yaml`）放入宿主机的 `data/` 目录并挂载到容器的 `/app/data`，运行时数据（`perm.yaml`、`lang_settings.yaml`、`schedules.yaml`、日志）也会写入同一目录，路径解析规则同[数据目录](#数据目录)。也可用 `W9DCBOT_TOKEN` 环境变量直接注入 token（优先级最高）。
 
 ### 数据目录
 
-运行时可变的数据文件（`perm.yaml`、`lang_settings.yaml`、`schedules.yaml`）以及**日志文件**（`log.file`）默认存放在 `--data-dir` 指定的目录（默认 `./data/`，按当前工作目录解析）。
+配置文件（`config.yaml`、`tk.yaml`）、运行时可变的数据文件（`perm.yaml`、`lang_settings.yaml`、`schedules.yaml`）以及**日志文件**（`log.file`）均以数据目录为准，数据目录由 `--data-dir` 指定（默认 `./data/`，按当前工作目录解析）。
 
+- **配置文件**：推荐放在数据目录下（如 `data/config.yaml`），程序会**优先读取数据目录**中的配置文件；仅在数据目录中不存在时才回退读取主程序目录下的同名文件（兼容旧版本的位置）。因此将配置放在 `data/` 中既符合默认读取顺序，又能避免 `git pull` 更新代码时产生冲突。
 - **写入**：始终写入数据目录，因此为不同实例指定不同的 `--data-dir`（或从不同工作目录启动）即可实现数据隔离，避免多实例之间数据互相覆盖。
 - **读取回退**：若数据目录中不存在某个数据文件，则回退读取主程序目录下的同名文件（兼容旧版本的数据位置）；之后的写入仍会保存到数据目录，从而自动完成迁移。
 - **日志**：配置中的 `log.file` 路径相对于数据目录解析（如默认 `logs/{time}.log` 会写入 `<data-dir>/logs/`），因此各实例的日志也会随数据目录隔离。
 
 ::: tip 多实例部署
-若在同一份代码目录下运行多个机器人实例，请为每个实例指定独立的 `--data-dir`（或 `W9DCBOT_DATA_DIR`），否则它们会共享 `perm.yaml` 等数据文件而互相干扰。
+若在同一份代码目录下运行多个机器人实例，请为每个实例创建并指定独立的 `--data-dir`（或 `W9DCBOT_DATA_DIR`），并将各自的 `config.yaml` 放入对应的数据目录，否则它们会共享 `perm.yaml` 等数据文件而互相干扰。
 :::
 
 ## 机器人权限与 Intents

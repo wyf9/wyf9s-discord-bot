@@ -1,6 +1,6 @@
 # Configuration
 
-The configuration file is `config.yaml` in the project root (ignored by `.gitignore`); see `config.example.yaml` for reference. The configuration is validated by a Pydantic model at startup, and the **source of truth** for the fields is `config.example.yaml` and `config.py`.
+It is recommended to place the config file in the data directory (by default `data/config.yaml`, ignored by `.gitignore`); the program reads the config from the data directory first and falls back to `config.yaml` in the project root only when it is not found there (for compatibility with older versions). See `config.example.yaml` for reference. The configuration is validated by a Pydantic model at startup, and the **source of truth** for the fields is `config.example.yaml` and `config.py`.
 
 ## Top-level fields
 
@@ -15,8 +15,8 @@ The configuration file is `config.yaml` in the project root (ignored by `.gitign
 
 At startup, you can specify the source of the configuration file and token via command-line arguments or environment variables (command-line arguments take precedence over environment variables):
 
-- `--config` / `-c` (`W9DCBOT_CONFIG`) — specifies the configuration file path (default `config.yaml`)
-- `--token-file` (`W9DCBOT_TOKEN_FILE`) — specifies the token file path (default `tk.yaml`, a YAML containing `token: xxx`)
+- `--config` / `-c` (`W9DCBOT_CONFIG`) — specifies the configuration file path (by default `config.yaml` in the data directory is read first, falling back to the program directory)
+- `--token-file` (`W9DCBOT_TOKEN_FILE`) — specifies the token file path (by default `tk.yaml` in the data directory is read first, falling back to the program directory; a YAML containing `token: xxx`)
 - `--token` (`W9DCBOT_TOKEN`) — directly specifies the bot token
 - `--data-dir` (`W9DCBOT_DATA_DIR`) — directory for runtime data files (default `./data/`)
 
