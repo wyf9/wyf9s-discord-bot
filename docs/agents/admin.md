@@ -16,6 +16,7 @@
 - `module` 自动补全来自 `u.list_cog_names()`。
 - `config` 重载会重新读取配置并调整已加载模块；不会自动加载从禁用变为启用的新模块。
 - 审计 action：`sync`、`reload`、`reload-all`、`reload-config`。
+- 交互：`/reload` 先 `defer()`（公开），可见性在 defer 时锁定、之后无法更改，因此 `_reply_reload()` 不能靠 `followup.send(ephemeral=...)` 区分成败：成功用 `edit_original_response()` 保留公开结果，失败则写入错误后延迟删除。
 
 ## 注意
 

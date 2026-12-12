@@ -10,6 +10,7 @@
 - `on_ready` 拉取 `base_url/emoji.json`，缓存名称用于搜索 / 自动补全。
 - 发送时下载 `base_url/<name>` 并作为文件发送，走顶层 `proxy`。
 - `/emoji update` 需要 `u.Permission.ADMIN`，审计 `emoji-update`。
+- 交互：`/e` 与 `/emoji update` 先 `defer()`（公开），成功结果编辑原消息；可见性在 defer 时锁定、之后无法更改，因此失败分支不能靠 `followup.send(ephemeral=True)` 变成私密，而是用 `edit_original_response()` 写入错误后延迟删除。
 
 ## 注意
 

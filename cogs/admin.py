@@ -143,7 +143,10 @@ class AdminCog(commands.Cog):
     async def _reply_reload(self, source, msg: str, *, error: bool = False):
         is_interaction = isinstance(source, discord.Interaction)
         if is_interaction:
-            await source.followup.send(msg, ephemeral=error)
+            # 交互已 defer (公开), 可见性无法再更改: 错误信息编辑到原消息后延迟删除
+            message = await source.edit_original_response(content=msg)
+            if error:
+                await message.delete(delay=10)
         else:
             await source.send(msg, delete_after=10 if error else None)
 

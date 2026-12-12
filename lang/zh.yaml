@@ -225,6 +225,7 @@ voice:
   joined: "已加入 **{channel}**"
   dave_failed: "频道要求 DAVE 加密, 连接失败"
   connect_failed: "连接失败: {error}"
+  connection_closed: "语音连接被关闭 (code {code}), 请稍后重试"
   error_generic: "错误: {error}"
   not_in_voice: "未在任何语音频道中"
   not_valid_voice: "不在有效的语音频道中"

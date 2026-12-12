@@ -60,7 +60,30 @@ class VoiceCog(commands.Cog):
     @staticmethod
     async def _defer_interaction(source) -> None:
         if isinstance(source, discord.Interaction) and not source.response.is_done():
-            await source.response.defer(ephemeral=True)
+            await source.response.defer()
+
+    @staticmethod
+    async def _respond(source, content: str) -> None:
+        """发送公开结果消息 (可见性在 defer 时已确定, 交互只能编辑原消息)"""
+        try:
+            if isinstance(source, discord.Interaction) and source.response.is_done():
+                await source.edit_original_response(content=content)
+                return
+            await u.send_msg(source, content)
+        except discord.HTTPException as e:
+            l.warning(f"[voice] Failed to send result message: {e}")
+
+    @staticmethod
+    async def _respond_error(source, content: str) -> None:
+        """发送错误消息 (defer 后无法再仅调用者可见, 故短暂显示后删除; 前缀模式 ephemeral 不生效)"""
+        try:
+            if isinstance(source, discord.Interaction) and source.response.is_done():
+                msg = await source.edit_original_response(content=content)
+                await msg.delete(delay=10)
+                return
+            await u.send_msg(source, content, ephemeral=True, delete_after=10)
+        except discord.HTTPException as e:
+            l.warning(f"[voice] Failed to send error message: {e}")
 
     # ========== Slash Group: /vc ==========
 
@@ -108,7 +131,6 @@ class VoiceCog(commands.Cog):
     async def _handle_joinvc(
         self, source, channel: discord.VoiceChannel | None = None, persist: bool = False
     ):
-        await self._defer_interaction(source)
         if not await u.check_rate_limit(
             source,
             config=self.c,
@@ -143,28 +165,33 @@ class VoiceCog(commands.Cog):
             )
             return
 
+        guild = source.guild
+        if (
+            guild
+            and guild.voice_client
+            and isinstance(guild.voice_client.channel, discord.VoiceChannel)
+            and guild.voice_client.channel.id == channel.id
+        ):
+            await u.send_msg(
+                source,
+                self._tr(source, "voice.already_in", channel=channel.name),
+                ephemeral=True,
+                delete_after=10,
+            )
+            return
+
+        await self._defer_interaction(source)
+
         try:
-            guild = source.guild
             if guild and guild.voice_client:
-                if (
-                    isinstance(guild.voice_client.channel, discord.VoiceChannel)
-                    and guild.voice_client.channel.id == channel.id
-                ):
-                    await u.send_msg(
-                        source,
-                        self._tr(source, "voice.already_in", channel=channel.name),
-                        ephemeral=True,
-                        delete_after=10,
-                    )
-                    return
                 await guild.voice_client.disconnect(force=False)
                 await channel.connect(self_deaf=True, self_mute=True)
-                await u.send_msg(
+                await self._respond(
                     source, self._tr(source, "voice.moved_to", channel=channel.name)
                 )
             else:
                 await channel.connect(self_deaf=True, self_mute=True)
-                await u.send_msg(
+                await self._respond(
                     source, self._tr(source, "voice.joined", channel=channel.name)
                 )
 
@@ -197,33 +224,26 @@ class VoiceCog(commands.Cog):
                 )
         except discord.errors.ConnectionClosed as exc:
             if exc.code == 4017:
-                await u.send_msg(
-                    source,
-                    self._tr(source, "voice.dave_failed"),
-                    ephemeral=True,
-                    delete_after=10,
-                )
+                await self._respond_error(source, self._tr(source, "voice.dave_failed"))
             else:
-                raise
+                await self._respond_error(
+                    source, self._tr(source, "voice.connection_closed", code=exc.code)
+                )
+                l.opt(exception=exc).error(
+                    f"Voice connection closed while joining: {exc.code} {exc.reason}"
+                )
         except discord.ClientException as e:
-            await u.send_msg(
-                source,
-                self._tr(source, "voice.connect_failed", error=e),
-                ephemeral=True,
-                delete_after=10,
+            await self._respond_error(
+                source, self._tr(source, "voice.connect_failed", error=e)
             )
             l.error(f"Failed to join voice: {e}")
         except Exception as e:
-            await u.send_msg(
-                source,
-                self._tr(source, "voice.error_generic", error=type(e).__name__),
-                ephemeral=True,
-                delete_after=10,
+            await self._respond_error(
+                source, self._tr(source, "voice.error_generic", error=type(e).__name__)
             )
             l.error(f"Unexpected error in joinvc: {type(e).__name__}: {e}")
 
     async def _handle_leavevc(self, source):
-        await self._defer_interaction(source)
         if not await u.check_rate_limit(
             source,
             config=self.c,
@@ -254,11 +274,14 @@ class VoiceCog(commands.Cog):
             return
 
         channel = guild.voice_client.channel
+        await self._defer_interaction(source)
         self._intentional_disconnect.add(guild.id)
         self._reconnecting.discard(guild.id)
         self._last_vc.pop(guild.id, None)
         await guild.voice_client.disconnect(force=False)
-        await u.send_msg(source, self._tr(source, "voice.left", channel=channel.name))
+        await self._respond(
+            source, self._tr(source, "voice.left", channel=channel.name)
+        )
 
         l.info(f"Bot left voice: {channel.name} ({channel.id})")
         # Clean up persisted voice state if present

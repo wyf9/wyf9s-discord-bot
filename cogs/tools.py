@@ -156,7 +156,8 @@ class ToolsCog(commands.Cog):
         delete_threads: int = 0,
         forum_scan_count: int | None = None,
     ):
-        await interaction.response.defer()
+        # 结果含确认按钮且仅供操作者查看: 可见性在 defer 时锁定, 必须在此处设为 ephemeral
+        await interaction.response.defer(ephemeral=True)
         result = await self._do_clear_message(
             interaction.user,
             interaction.guild,

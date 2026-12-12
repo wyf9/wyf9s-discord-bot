@@ -225,6 +225,7 @@ voice:
   joined: "Joined **{channel}**"
   dave_failed: "Channel requires DAVE encryption, connection failed"
   connect_failed: "Connection failed: {error}"
+  connection_closed: "Voice connection closed (code {code}), please try again later"
   error_generic: "Error: {error}"
   not_in_voice: "Not in any voice channel"
   not_valid_voice: "Not in a valid voice channel"

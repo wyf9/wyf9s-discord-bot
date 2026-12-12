@@ -85,10 +85,11 @@ class EmojiCog(commands.Cog):
                     detail=f"Updated emoji list ({len(self.emoji_data.emojis)} total)",
                 )
         else:
-            await interaction.followup.send(
-                self._tr(interaction, "emoji.update_failed", error=err),
-                ephemeral=True,
+            # 已 defer (公开), 可见性无法再更改: 错误信息编辑到原消息后延迟删除
+            msg = await interaction.edit_original_response(
+                content=self._tr(interaction, "emoji.update_failed", error=err)
             )
+            await msg.delete(delay=10)
 
     @emoji_group.command(name="info", description=ls("emoji.cmd_info_desc"))
     async def emoji_info(self, interaction: discord.Interaction):
@@ -142,12 +143,13 @@ class EmojiCog(commands.Cog):
                         )
                     )
         except Exception as err:
-            await interaction.followup.send(
-                self._tr(
+            # 已 defer (公开), 可见性无法再更改: 错误信息编辑到原消息后延迟删除
+            msg = await interaction.edit_original_response(
+                content=self._tr(
                     interaction, "emoji.fetch_error", name=name, url=imgurl, error=err
-                ),
-                ephemeral=True,
+                )
             )
+            await msg.delete(delay=10)
 
     # ========== Prefix Commands ==========
 
