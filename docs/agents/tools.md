@@ -16,6 +16,9 @@
 
 ## 注意
 
+- 经用户确认，`/random`、`/uuid`、`/to-file` 与 emoji 模块的 `/e` 共四个顶层斜杠指令显式使用全参数装饰器：`@app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)` 与 `@app_commands.allowed_installs(guilds=True, users=True)`；不要修改命令树默认值，也不要依赖单一上下文装饰器收窄继承设置。
+- 上述支持仅扩展斜杠指令的安装与使用范围，前缀行为不变；`random` / `to-file` 保持公开回复，`uuid` 保持私密回复。其他指令元数据保持不变，不据此断言其绝对不可见。
+
 - `clear-message` 的斜杠参数与前缀 flag 要同步维护（`_parse_flags`）。
 - 批量清理不要逐条审计，服务层只写汇总。
 - 结果消息带 `[clear-message]` 标记，清理时应跳过，避免误删。

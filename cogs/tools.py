@@ -55,7 +55,7 @@ class ClearMessageResultView(discord.ui.View):
 class ToolsCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.rate_limiter = getattr(bot, "rate_limiter", u.RateLimiter())
         self.lang_store = getattr(bot, "lang_store", None)
@@ -86,6 +86,8 @@ class ToolsCog(commands.Cog):
     # ========== Slash Commands ==========
 
     @app_commands.command(name="random", description=ls("tools.cmd_random_desc"))
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+    @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(
         min_num=ls("tools.param_random_min"), max_num=ls("tools.param_random_max")
     )
@@ -95,6 +97,8 @@ class ToolsCog(commands.Cog):
         await self._handle_random(interaction, min_num, max_num)
 
     @app_commands.command(name="uuid", description=ls("tools.cmd_uuid_desc"))
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+    @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(delete_after=ls("tools.param_uuid_delete_after"))
     async def slash_uuid(self, interaction: discord.Interaction, delete_after: int = 0):
         if delete_after <= 0:
@@ -208,6 +212,8 @@ class ToolsCog(commands.Cog):
         )
 
     @app_commands.command(name="to-file", description=ls("tools.cmd_tofile_desc"))
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+    @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(
         name=ls("tools.param_tofile_name"), content=ls("tools.param_tofile_content")
     )
@@ -682,6 +688,6 @@ class ToolsCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.tools.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.tools.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(ToolsCog(bot))
         l.info("ToolsCog loaded.")

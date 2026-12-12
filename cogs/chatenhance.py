@@ -39,13 +39,13 @@ def _enhance_admin_permission(
 class ChatEnhanceCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.lang_store = getattr(bot, "lang_store", None)
         self.enhance_store: EnhanceStore = (
             getattr(bot, "enhance_store", None) or EnhanceStore()
         )
-        bot.enhance_store = self.enhance_store  # ty:ignore[unresolved-attribute]
+        bot.enhance_store = self.enhance_store  # ty:ignore[missing-attribute]
 
     def _tr(self, source, key: str, **kwargs) -> str:
         return _t(key, lang_of(source, self.lang_store), **kwargs)
@@ -337,6 +337,6 @@ class ChatEnhanceCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.chatenhance.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.chatenhance.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(ChatEnhanceCog(bot))
         l.info("ChatEnhanceCog loaded.")

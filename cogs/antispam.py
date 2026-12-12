@@ -14,7 +14,7 @@ from modules.clear_message import CLEAR_MESSAGE_MARKER, ClearMessageService
 class AntiSpamCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.lang_store = getattr(bot, "lang_store", None)
         self.clear_message = ClearMessageService(
@@ -356,6 +356,6 @@ class AntiSpamCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.antispam.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.antispam.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(AntiSpamCog(bot))
         l.info("AntiSpamCog loaded.")

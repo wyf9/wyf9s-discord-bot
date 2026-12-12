@@ -137,7 +137,7 @@ async def _reload_sighup():
             token_file=_args.token_file,
             token=_args.token,
         ).config
-        client.config = new_config  # ty:ignore[unresolved-attribute]
+        client.config = new_config  # ty:ignore[missing-attribute]
         audit = getattr(client, "audit", None)
         if audit:
             audit.c = new_config
@@ -230,21 +230,21 @@ intents.message_content = True
 client = commands.Bot(command_prefix=c.command_prefix, intents=intents, proxy=c.proxy)
 
 # Store config and shared state on bot instance
-client.config = c  # ty:ignore[unresolved-attribute]
-client._config_instance = _cfg  # ty:ignore[unresolved-attribute]
+client.config = c  # ty:ignore[missing-attribute]
+client._config_instance = _cfg  # ty:ignore[missing-attribute]
 
-client.lang_store = LangStore()  # ty:ignore[unresolved-attribute]
+client.lang_store = LangStore()  # ty:ignore[missing-attribute]
 
 if c.audit.enabled:
-    client.audit = AuditLogger(config=c, client=client, lang_store=client.lang_store)  # ty:ignore[unresolved-attribute]
+    client.audit = AuditLogger(config=c, client=client, lang_store=client.lang_store)  # ty:ignore[missing-attribute]
 else:
-    client.audit = None  # ty:ignore[unresolved-attribute]
+    client.audit = None  # ty:ignore[missing-attribute]
 
 # Shared state that persists across cog reloads
-client.rate_limiter = u.RateLimiter()  # ty:ignore[unresolved-attribute]
-client.perm_store = PermStore()  # ty:ignore[unresolved-attribute]
-u.set_perm_store(client.perm_store)  # ty:ignore[unresolved-attribute]
-client.enhance_store = EnhanceStore()  # ty:ignore[unresolved-attribute]
+client.rate_limiter = u.RateLimiter()  # ty:ignore[missing-attribute]
+client.perm_store = PermStore()  # ty:ignore[missing-attribute]
+u.set_perm_store(client.perm_store)  # ty:ignore[missing-attribute]
+client.enhance_store = EnhanceStore()  # ty:ignore[missing-attribute]
 
 # endregion setup
 
@@ -395,16 +395,16 @@ async def update_presence():
     所有服务器数量与成员总数, 展示为一条固定格式的状态.
     """
 
-    if not client.config.presence.enabled:  # ty:ignore[unresolved-attribute]
+    if not client.config.presence.enabled:  # ty:ignore[missing-attribute]
         return
     guild_count = len(client.guilds)
     member_count = sum((g.member_count or 0) for g in client.guilds)
-    activity_str = client.config.presence.activity.format(  # ty:ignore[unresolved-attribute]
+    activity_str = client.config.presence.activity.format(  # ty:ignore[missing-attribute]
         servers=guild_count, members=member_count
     )
     await client.change_presence(
         activity=discord.CustomActivity(name=activity_str),
-        status=getattr(discord.Status, client.config.presence.status),  # ty:ignore[unresolved-attribute]
+        status=getattr(discord.Status, client.config.presence.status),  # ty:ignore[missing-attribute]
     )
 
 
@@ -467,10 +467,10 @@ async def on_ready():
         from cogs.emoji import EmojiModel
 
         if not getattr(client, "emoji_data", None):
-            client.emoji_data = EmojiModel()  # ty:ignore[unresolved-attribute]
+            client.emoji_data = EmojiModel()  # ty:ignore[missing-attribute]
         emoji_cog = client.get_cog("EmojiCog")
         if emoji_cog:
-            succ, err = await emoji_cog.update_emoji_list()  # ty:ignore[unresolved-attribute]
+            succ, err = await emoji_cog.update_emoji_list()  # ty:ignore[missing-attribute]
             if succ:
                 l.info("Emoji list synced.")
             else:

@@ -12,8 +12,8 @@ from modules.audit import AuditLogger
 class LangCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
-        self.lang_store: LangStore = bot.lang_store  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
+        self.lang_store: LangStore = bot.lang_store  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
 
     @staticmethod

@@ -25,6 +25,8 @@ The bot is composed of multiple modules, all **enabled on demand** via the `enab
 
 ## Command Quick Reference
 
+`/random`, `/uuid`, `/to-file`, and `/e` support both server installation and User Install, and can be used in servers, DMs with the bot, DMs with other users, and group DMs. `/random`, `/to-file`, and `/e` retain public replies; `/uuid` retains ephemeral replies. This change does not extend `/emoji info` or `/emoji update`; other commands retain their existing installation and usage contexts. Prefix commands are unaffected by this expansion. See [Bot Permissions and Intents](/en/guide/getting-started#bot-permissions-and-intents) for installation steps.
+
 | Command | Permission | Rate Limit | Description |
 | --- | --- | --- | --- |
 | `/random` | Everyone | Per-command quota | Generate a random number within a range |

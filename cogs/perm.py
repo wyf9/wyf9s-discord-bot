@@ -32,10 +32,10 @@ def _perm_show_permission(
 class PermCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.perm_store: PermStore = getattr(bot, "perm_store", PermStore())
-        bot.perm_store = self.perm_store  # ty:ignore[unresolved-attribute]
+        bot.perm_store = self.perm_store  # ty:ignore[missing-attribute]
         u.set_perm_store(self.perm_store)
         u.set_bot_guild_lookup(self._lookup_member)
         self.lang_store = getattr(bot, "lang_store", None)
@@ -733,6 +733,6 @@ class PermCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.perm.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.perm.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(PermCog(bot))
         l.info("PermCog loaded.")

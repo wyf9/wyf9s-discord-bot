@@ -46,7 +46,7 @@ def _voice_permission(
 class VoiceCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.lang_store = getattr(bot, "lang_store", None)
         self.rate_limiter = getattr(bot, "rate_limiter", u.RateLimiter())
@@ -515,6 +515,6 @@ class VoiceCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.voicechannel.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.voicechannel.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(VoiceCog(bot))
         l.info("VoiceCog loaded.")

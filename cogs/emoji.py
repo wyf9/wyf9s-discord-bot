@@ -24,7 +24,7 @@ class EmojiModel(BaseModel):
 class EmojiCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.lang_store = getattr(bot, "lang_store", None)
 
@@ -33,11 +33,11 @@ class EmojiCog(commands.Cog):
 
     def cog_load(self):
         if not getattr(self.bot, "emoji_data", None):
-            self.bot.emoji_data = EmojiModel()  # ty:ignore[unresolved-attribute]
+            self.bot.emoji_data = EmojiModel()  # ty:ignore[missing-attribute]
 
     @property
     def emoji_data(self) -> EmojiModel:
-        return self.bot.emoji_data  # ty:ignore[unresolved-attribute]
+        return self.bot.emoji_data  # ty:ignore[missing-attribute]
 
     # ========== Slash Group: /emoji ==========
 
@@ -110,6 +110,8 @@ class EmojiCog(commands.Cog):
         return filtered
 
     @app_commands.command(name="e", description=ls("emoji.cmd_e_desc"))
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+    @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(name=ls("emoji.param_e_name"))
     @app_commands.autocomplete(name=e_autocomplete)
     async def e(self, interaction: discord.Interaction, name: str):
@@ -235,7 +237,7 @@ class EmojiCog(commands.Cog):
         )
         if succ:
             try:
-                self.bot.emoji_data = EmojiModel.model_validate(resp)  # ty:ignore[unresolved-attribute]
+                self.bot.emoji_data = EmojiModel.model_validate(resp)  # ty:ignore[missing-attribute]
             except ValidationError as e:
                 l.warning(f"[emoji] Emoji list sync failed! \n{e}")
                 return False, str(e)
@@ -248,6 +250,6 @@ class EmojiCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.emoji.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.emoji.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(EmojiCog(bot))
         l.info("EmojiCog loaded.")

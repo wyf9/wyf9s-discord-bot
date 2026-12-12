@@ -159,10 +159,10 @@ def _cycle_matches_today(cycle: str, now: datetime) -> bool:
 class LockCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.store = getattr(bot, "schedule_store", ScheduleStore())
-        bot.schedule_store = self.store  # ty:ignore[unresolved-attribute]
+        bot.schedule_store = self.store  # ty:ignore[missing-attribute]
         self.lang_store = getattr(bot, "lang_store", None)
 
     def _tr(self, source, key: str, **kwargs) -> str:
@@ -706,6 +706,6 @@ class LockCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.lock.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.lock.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(LockCog(bot))
         l.info("LockCog loaded.")

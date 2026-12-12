@@ -102,6 +102,7 @@ class VoiceReconnectGuardTest(unittest.IsolatedAsyncioTestCase):
             mock.patch("asyncio.create_task") as create_task,
         ):
             await cog.on_voice_state_update(self._member(guild), before, after)
+            create_task.call_args.args[0].close()
 
         create_task.assert_called_once()
         reconnect.assert_called_once()

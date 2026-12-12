@@ -12,7 +12,7 @@ from modules.audit import AuditLogger
 class AnnounceCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.lang_store = getattr(bot, "lang_store", None)
 
@@ -111,7 +111,7 @@ class AnnounceCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    announce_cfg = getattr(bot.config, "announce", None)  # ty:ignore[unresolved-attribute]
+    announce_cfg = getattr(bot.config, "announce", None)  # ty:ignore[missing-attribute]
     if announce_cfg and announce_cfg.source_channel:
         await bot.add_cog(AnnounceCog(bot))
         l.info("AnnounceCog loaded.")

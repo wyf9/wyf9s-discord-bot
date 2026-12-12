@@ -54,7 +54,7 @@ class AntispamActionView(discord.ui.View):
             style=discord.ButtonStyle.danger,
             custom_id=f"antispam:unban:{self.guild_id}:{self.target_id}:{self.trigger_channel_id}",
         )
-        btn.callback = self._handle_unban  # ty:ignore[invalid-assignment]
+        btn.callback = self._handle_unban
         self.add_item(btn)
 
     def _add_btn_unmute(self):
@@ -63,7 +63,7 @@ class AntispamActionView(discord.ui.View):
             style=discord.ButtonStyle.danger,
             custom_id=f"antispam:unmute:{self.guild_id}:{self.target_id}:{self.trigger_channel_id}",
         )
-        btn.callback = self._handle_unmute  # ty:ignore[invalid-assignment]
+        btn.callback = self._handle_unmute
         self.add_item(btn)
 
     async def _resolve_lang(self, interaction: discord.Interaction) -> str:

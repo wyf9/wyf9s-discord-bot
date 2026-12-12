@@ -122,6 +122,12 @@ async def setup(bot: commands.Bot):
 - `setup()` gates loading on the module's `enabled` flag.
 - Shared per-bot state (audit, rate limiter, perm store, lang store, emoji cache,
   schedule store) is stored on the `bot` instance so it survives cog reloads.
+- Before adding a utility command, ask the user whether it should support user
+  installation and use in DMs with other users or group DMs. Do not enable these
+  contexts without confirmation. For approved commands, explicitly specify all
+  `allowed_contexts` and `allowed_installs` flags rather than changing tree defaults
+  or relying on single-context decorators to narrow inherited settings. Contexts
+  and installation types apply to the top-level Group, not individual subcommands.
 
 ## Internationalization (i18n)
 

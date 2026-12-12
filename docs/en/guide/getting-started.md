@@ -239,6 +239,16 @@ Place the config file `config.yaml` (and optionally `tk.yaml`) in the host `data
 
 ## Bot Permissions and Intents
 
+### User Install and Slash Commands in DMs
+
+`/random`, `/uuid`, `/to-file`, and `/e` support User Install and can be used in servers, DMs with the bot, DMs with other users, and group DMs.
+
+1. The deployer enables **User Install** on the application's **Installation** page in the Discord Developer Portal and selects the `applications.commands` scope in its default install settings. Server installation can remain enabled.
+2. After enabling slash commands for the corresponding modules, sync global commands again (`/sync`) to publish these four commands with server / user installation support and server / bot DM / other DM and group DM contexts.
+3. Users select **Add to my apps** through the application's installation link to invoke these slash commands in supported chats.
+
+No additional Gateway Intent is needed, and this does not let the bot listen to messages in your DMs with other users or group DMs. This support applies only to slash commands, not prefix commands. `/random`, `/to-file`, and `/e` retain public replies; `/uuid` retains ephemeral replies. This change does not extend `/emoji info` or `/emoji update`; other commands retain their existing installation and usage contexts.
+
 ### Gateway Intents
 
 The bot enables the **Message Content Intent** in code (`intents.message_content = True`). You need to enable **Message Content Intent** in the application settings on the Discord Developer Portal (`Bot` → `Privileged Gateway Intents`), otherwise prefix commands and some event features will not work properly.

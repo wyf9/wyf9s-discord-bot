@@ -7,6 +7,8 @@
 
 ## 指令
 
+以下 `/random`、`/uuid`、`/to-file` 支持服务器安装与用户安装（User Install），可在服务器、与机器人的私聊、与他人的私聊及群聊 DM 中使用。`/random`、`/to-file` 保持公开回复，`/uuid` 保持私密回复。前缀命令行为不变；安装方法见[机器人权限与 Intents](/guide/getting-started#机器人权限与-intents)。
+
 ### `random` — 生成随机数
 
 生成指定范围内的随机整数。

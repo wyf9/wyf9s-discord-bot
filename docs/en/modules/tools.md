@@ -7,6 +7,8 @@ Provides common utility and admin commands: random number / UUID generation, mes
 
 ## Commands
 
+The following `/random`, `/uuid`, and `/to-file` commands support both server installation and User Install, and can be used in servers, DMs with the bot, DMs with other users, and group DMs. `/random` and `/to-file` retain public replies; `/uuid` retains ephemeral replies. Prefix command behavior is unchanged. See [Bot Permissions and Intents](/en/guide/getting-started#bot-permissions-and-intents) for installation steps.
+
 ### `random` — Generate a Random Number
 
 Generate a random integer within a specified range.

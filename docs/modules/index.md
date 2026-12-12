@@ -25,6 +25,8 @@
 
 ## 指令速查表
 
+`/random`、`/uuid`、`/to-file` 和 `/e` 支持服务器安装与用户安装（User Install），可在服务器、与机器人的私聊、与他人的私聊及群聊 DM 中使用。`/random`、`/to-file`、`/e` 保持公开回复，`/uuid` 保持私密回复。此次未扩展 `/emoji info`、`/emoji update`，其他指令的安装与使用范围保持不变；前缀命令不受此支持范围扩展影响。安装方法见[机器人权限与 Intents](/guide/getting-started#机器人权限与-intents)。
+
 | 指令 | 权限 | 限速 | 说明 |
 | --- | --- | --- | --- |
 | `/random` | 所有人 | 按指令额度 | 生成范围随机数 |

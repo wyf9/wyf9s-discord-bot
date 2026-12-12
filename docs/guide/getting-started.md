@@ -239,6 +239,16 @@ docker run -d --name wyf9s-discord-bot --restart unless-stopped \
 
 ## 机器人权限与 Intents
 
+### 用户安装与私聊斜杠命令
+
+`/random`、`/uuid`、`/to-file` 和 `/e` 支持用户安装（User Install），可在服务器、与机器人的私聊、与他人的私聊及群聊 DM 中使用。
+
+1. 部署者在 Discord Developer Portal 的应用 **Installation** 页面启用 **User Install**，并在其默认安装设置中选择 `applications.commands` scope；服务器安装可继续保留。
+2. 启用对应模块的斜杠命令后，重新同步全局命令（`/sync`），使这四个指令的服务器安装 / 用户安装和服务器 / 机器人私聊 / 私聊及群聊 DM 使用范围生效。
+3. 用户通过应用的安装链接选择 **Add to my apps**，即可在支持的聊天中调用这些斜杠命令。
+
+这不需要新增 Gateway Intent，也不会让机器人监听你与他人的私聊或群聊消息；此支持仅适用于斜杠命令，不适用于前缀命令。`/random`、`/to-file`、`/e` 保持公开回复，`/uuid` 保持私密回复。此次未扩展 `/emoji info`、`/emoji update`，其他指令的安装与使用范围保持不变。
+
 ### Gateway Intents
 
 机器人在代码中启用了 **Message Content Intent**（`intents.message_content = True`）。你需要在 Discord Developer Portal 的应用设置中打开 **Message Content Intent**（`Bot` → `Privileged Gateway Intents`），否则前缀命令与部分事件功能无法正常工作。

@@ -7,8 +7,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import tomllib
-
 import config
 import utils as u
 
@@ -228,14 +226,16 @@ class ConfigLoadTest(unittest.TestCase):
 
 class PyprojectIndexTest(unittest.TestCase):
     def test_pypi_is_the_default_index(self):
-        with open(ROOT_DIR / "pyproject.toml", "rb") as f:
-            data = tomllib.load(f)
-
-        indexes = data["tool"]["uv"]["index"]
-        defaults = [i for i in indexes if i.get("default") is True]
+        text = (ROOT_DIR / "pyproject.toml").read_text(encoding="utf-8")
+        indexes = re.findall(r"(?ms)^\[\[tool\.uv\.index\]\]\s*\n(.*?)(?=^\[|\Z)", text)
+        defaults = [
+            i for i in indexes if re.search(r"(?m)^default\s*=\s*true\s*(?:#.*)?$", i)
+        ]
 
         self.assertEqual(len(defaults), 1)
-        self.assertEqual(defaults[0]["url"], "https://pypi.org/simple")
+        self.assertRegex(
+            defaults[0], r'(?m)^url\s*=\s*"https://pypi\.org/simple"\s*(?:#.*)?$'
+        )
 
     def test_lock_file_only_uses_official_registry(self):
         text = (ROOT_DIR / "uv.lock").read_text(encoding="utf-8")

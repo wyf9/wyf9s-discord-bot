@@ -11,6 +11,8 @@ Browse, search, and send emojis from a remote emoji source (as files / stickers)
 
 Select and send an emoji from the emoji library.
 
+`/e` supports both server installation and User Install, and can be used in servers, DMs with the bot, DMs with other users, and group DMs, retaining public replies. This change does not extend the installation or usage contexts of `/emoji info` or `/emoji update`; prefix command behavior is unchanged. See [Bot Permissions and Intents](/en/guide/getting-started#bot-permissions-and-intents) for installation steps.
+
 | Item | Description |
 | --- | --- |
 | Permission | Everyone |

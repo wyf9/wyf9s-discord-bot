@@ -22,7 +22,7 @@ _CONFIG_TARGET = "config"
 class AdminCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
         self.audit: AuditLogger | None = getattr(bot, "audit", None)
         self.lang_store = getattr(bot, "lang_store", None)
 
@@ -277,7 +277,7 @@ class AdminCog(commands.Cog):
             return
 
         # Update shared config references, then reload cogs so they pick it up
-        self.bot.config = new_config  # ty:ignore[unresolved-attribute]
+        self.bot.config = new_config  # ty:ignore[missing-attribute]
         self.c = new_config
         if self.audit:
             self.audit.c = new_config

@@ -7,7 +7,7 @@ from discord.ext import commands
 class ManageCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.c = bot.config  # ty:ignore[unresolved-attribute]
+        self.c = bot.config  # ty:ignore[missing-attribute]
 
     @commands.Cog.listener("on_message")
     async def manage_on_message(self, message: discord.Message):
@@ -27,5 +27,5 @@ class ManageCog(commands.Cog):
 
 
 async def setup(bot: commands.Bot):
-    if bot.config.rmmsg.enabled or bot.config.rmtodo.enabled:  # ty:ignore[unresolved-attribute]
+    if bot.config.rmmsg.enabled or bot.config.rmtodo.enabled:  # ty:ignore[missing-attribute]
         await bot.add_cog(ManageCog(bot))
