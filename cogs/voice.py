@@ -184,8 +184,13 @@ class VoiceCog(commands.Cog):
 
         try:
             if guild and guild.voice_client:
+                # disconnect() 会触发 voice_state_update, 标记为主动断开以免被当成掉线而重连回旧频道
+                self._intentional_disconnect.add(guild.id)
+                self._reconnecting.discard(guild.id)
                 await guild.voice_client.disconnect(force=False)
                 await channel.connect(self_deaf=True, self_mute=True)
+                # 标记只针对上面那一次断开; 若事件先到则监听器已自行清除, 这里兜底清除避免残留
+                self._intentional_disconnect.discard(guild.id)
                 await self._respond(
                     source, self._tr(source, "voice.moved_to", channel=channel.name)
                 )
@@ -230,7 +235,7 @@ class VoiceCog(commands.Cog):
                     source, self._tr(source, "voice.connection_closed", code=exc.code)
                 )
                 l.opt(exception=exc).error(
-                    f"Voice connection closed while joining: {exc.code} {exc.reason}"
+                    f"Voice connection closed while joining: {exc.code}"
                 )
         except discord.ClientException as e:
             await self._respond_error(
@@ -278,7 +283,14 @@ class VoiceCog(commands.Cog):
         self._intentional_disconnect.add(guild.id)
         self._reconnecting.discard(guild.id)
         self._last_vc.pop(guild.id, None)
-        await guild.voice_client.disconnect(force=False)
+        try:
+            await guild.voice_client.disconnect(force=False)
+        except (discord.ClientException, discord.HTTPException) as e:
+            await self._respond_error(
+                source, self._tr(source, "voice.connect_failed", error=e)
+            )
+            l.opt(exception=e).error(f"Failed to leave voice: {e}")
+            return
         await self._respond(
             source, self._tr(source, "voice.left", channel=channel.name)
         )
@@ -468,6 +480,15 @@ class VoiceCog(commands.Cog):
                 return
 
             if guild.id in self._reconnecting:
+                return
+
+            # 已通过 /vc join 换到其他频道: 旧频道的断开是主动行为, 不应再重连回去
+            current = guild.voice_client.channel if guild.voice_client else None
+            current_id = getattr(current, "id", None)
+            if current_id is not None and current_id != before.channel.id:
+                l.info(
+                    f"[voice] Bot already moved to another channel in guild {guild.id}, skipping reconnect"
+                )
                 return
 
             self._last_vc[guild.id] = before.channel.id

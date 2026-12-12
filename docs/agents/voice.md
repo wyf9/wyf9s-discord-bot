@@ -18,4 +18,5 @@
 
 - DAVE 加密连接失败（4017）要给出明确提示。
 - 重连任务要避免重复启动，注意 `_reconnecting` / `_intentional_disconnect` 状态。
+- `/vc join` 换频道会先 `disconnect()` 再 `connect()`，前者会触发 `voice_state_update`；除标记 `_intentional_disconnect` 外，`on_voice_state_update` 还会在 bot 已连上其他频道时跳过对旧频道的重连（不依赖事件与 `disconnect()` 返回的先后顺序）。
 - 修改连接逻辑后检查 `cog_unload` 是否清理任务。
